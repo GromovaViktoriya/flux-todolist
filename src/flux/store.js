@@ -1,10 +1,15 @@
 import dispatcher from './dispatcher';
 
+const hasToken = () => Boolean(localStorage.getItem('token'));
 let state = {
     tasks: [],
     isLoading: true,
-    error: null
+    error: null,
+    isAuth: false,
+    isCheckingAuth: hasToken,
+    username: '',
 };
+
 const listeners = new Set();
 
 function reduce(state, action) {
@@ -16,7 +21,9 @@ function reduce(state, action) {
         case 'UPDATE_TASK_TITLE':
             return {...state, tasks: state.tasks.map((task) => task.id === action.payload.id ? {...task, title: action.payload.title} : task) };
         case 'TOGGLE_TASK_STATUS':
-            return {...state, tasks: state.tasks.map((task) => task.id === action.payload ? {...task, completed: !task.completed} : task) };
+            return {...state, tasks: state.tasks.map((task) => task.id === action.payload
+                    ? {...task, completed: !task.completed}
+                    : task) };
         case 'SET_TASKS':
             return {...state, tasks: action.payload};
         case 'DELETE_FINISHED_TASKS':
@@ -25,6 +32,12 @@ function reduce(state, action) {
             return {...state, error: action.payload};
         case 'SET_IS_LOADING':
             return {...state, isLoading: action.payload};
+        case 'SET_IS_AUTH':
+            return {...state, isAuth: action.payload};
+        case 'SET_IS_CHECKING_AUTH':
+            return {...state, isCheckingAuth: action.payload};
+        case 'SET_USERNAME':
+            return {...state, username: action.payload};
         default:
             return state;
     }

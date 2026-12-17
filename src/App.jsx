@@ -3,33 +3,39 @@ import {Routing} from "./Routing.jsx";
 import {useEffect, useState} from "react";
 import {useNavigate} from "react-router";
 import {me} from "./api/API.js";
+import {useStore} from "./flux/useStore.js";
+import dispatcher from "./flux/dispatcher.js";
+import {setIsAuthAC, setIsCheckingAuthAC, setUsernameAC} from "./flux/actions.js";
 
 const hasToken = () => Boolean(localStorage.getItem('token'));
 
 function App() {
-    const [username, setUsername] = useState("");
-    const [isAuth, setIsAuth] = useState(false);
-    const [isCheckingAuth, setIsCheckingAuth] = useState(hasToken);
+    const username = useStore((state) => state.username);
+    const isAuth = useStore((state) => state.isAuth);
+    const isCheckingAuth = useStore((state) => state.isCheckingAuth);
+
     const [error, setError] = useState(null);
     const navigate = useNavigate();
+
 
     const getMe = async () => {
         try {
             const res = await me();
             setError(null);
-            setUsername(res.name);
-            setIsAuth(true);
+            dispatcher.dispatch(setUsernameAC(res.name));
+            dispatcher.dispatch(setIsAuthAC(true));
         } catch (err) {
             if (err.response?.status === 401) {
                 localStorage.removeItem('token');
-                setIsAuth(false);
-                setUsername("");
+                dispatcher.dispatch(setIsAuthAC(false));
+                dispatcher.dispatch(setUsernameAC(''));
+
             } else {
                 setError(err.message);
-                setIsAuth(true);
+                dispatcher.dispatch(setIsAuthAC(true));
             }
         } finally {
-            setIsCheckingAuth(false);
+            dispatcher.dispatch(setIsCheckingAuthAC(false));
         }
     };
 
@@ -41,8 +47,8 @@ function App() {
 
     const handleLogout = () => {
         localStorage.removeItem('token');
-        setIsAuth(false);
-        setUsername("");
+        dispatcher.dispatch(setIsAuthAC(false));
+        dispatcher.dispatch(setUsernameAC(''));
         setError(null);
         navigate('/login');
     }

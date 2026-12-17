@@ -8,7 +8,9 @@ import {
     setErrorAC,
     setIsLoadingAC,
     setTasksAC,
-    toggleTaskStatusAC, updateTaskAC
+    toggleTaskStatusAC,
+    updateTaskAC,
+    deleteFinishedTasksAC
 } from "../flux/actions.js";
 import {createTask, deleteTask, getTasks, toggleTaskStatus, updateTask} from "../api/API.js";
 
@@ -90,7 +92,7 @@ export const useTasksApi = () => {
                 .filter((_, i) => results[i].status === 'fulfilled')
                 .map(task => task.id)
         )
-        dispatcher.dispatch(deleteFinishedTasks(deletedIds))
+        dispatcher.dispatch(deleteFinishedTasksAC(deletedIds))
 
         const failed = results.find(result => result.status === 'rejected')
         if (failed) {
