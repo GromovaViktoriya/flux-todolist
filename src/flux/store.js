@@ -6,7 +6,7 @@ let state = {
     isLoading: true,
     error: null,
     isAuth: false,
-    isCheckingAuth: hasToken,
+    isCheckingAuth: hasToken(),
     username: '',
 };
 
